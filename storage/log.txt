@@ -1,0 +1,2 @@
+Timestamp1: uptime 0 hours, free disk in root: 13890 MBytes
+Timestamp2: uptime 0 hours, free disk in root: 13890 MBytes
