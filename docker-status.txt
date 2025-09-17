@@ -1,0 +1,12 @@
+❯ docker container ls
+CONTAINER ID   IMAGE             COMMAND                  CREATED         STATUS         PORTS                                         NAMES
+43cb44570885   devops-service1   "uvicorn app:app --h…"   8 seconds ago   Up 7 seconds   0.0.0.0:8199->8000/tcp, [::]:8199->8000/tcp   devops-service1-1
+aec9881973b8   devops-service2   "docker-entrypoint.s…"   8 seconds ago   Up 7 seconds                                                 devops-service2-1
+dc58d87200e2   devops-storage    "sh -c 'gunicorn -w …"   8 seconds ago   Up 7 seconds                                                 devops-storage-1
+
+❯ docker network ls
+NETWORK ID     NAME             DRIVER    SCOPE
+db5d971de158   bridge           bridge    local
+307cf662b594   devops_default   bridge    local
+a62e6443a853   host             host      local
+bf71320f7f53   none             null      local
