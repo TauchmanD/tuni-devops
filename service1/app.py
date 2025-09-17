@@ -4,6 +4,7 @@ import os
 import shutil
 import logging
 import requests
+import datetime
 
 
 NAME = 'Service 1'
@@ -28,7 +29,10 @@ def status():
     hours, _ = divmod(uptime_seconds, 3600)
     _, _, free_storage = shutil.disk_usage("/")
     free_storage = free_storage // (1024 * 1024)
-    record1 = f"Timestamp1: uptime {hours} hours, free disk in root: {free_storage} MBytes"
+
+    timestamp = datetime.datetime.utcnow().replace(microsecond=0).isoformat() + "Z"
+    
+    record1 = f"{timestamp}: uptime {hours} hours, free disk in root: {free_storage} MBytes"
 
     requests.post(storage_url, data=record1)
 

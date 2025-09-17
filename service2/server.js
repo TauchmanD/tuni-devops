@@ -31,7 +31,8 @@ app.get("/status", async (req, res) => {
     try {
         const freeMb = await getRootFreeMb()
         const uptime = process.uptime() / 3600
-        record = `Timestamp2: uptime ${Number(uptime.toFixed(2))} hours, free disk in root: ${freeMb} MBytes`
+        const timestamp = new Date().toISOString()
+        record = `${timestamp}: uptime ${Number(uptime.toFixed(2))} hours, free disk in root: ${freeMb} MBytes`
 
         axios.post(storage_url, record, {
             headers: {"Content-Type": "text/plain"}
