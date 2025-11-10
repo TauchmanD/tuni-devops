@@ -16,7 +16,7 @@ build_image:
     DOCKER_TLS_CERTDIR: "/certs"
   script:
     - echo "$HARBOR_PASSWORD" | docker login harbor.treok.eu -u "$HARBOR_USERNAME" --password-stdin
-    - export FULL_NAME="$HARBOR_REGISTRY/$IMAGE_NAME:latest"
+    - export FULL_NAME="$HARBOR_REGISTRY/ex3:latest"
     - docker build -t "$FULL_NAME" .
 
     - echo "Pushing image $FULL_NAME"
@@ -42,7 +42,7 @@ deploy_app:
 
   script:
     - ansible-playbook \
-        -i "DEPLOY_HOST," \
+        -i "$DEPLOY_HOST," \
         -u "$DEPLOY_USER" \
         --private-key ~/.ssh/id_deploy \
         ansible/deploy.yml
@@ -57,7 +57,7 @@ clean_app:
   before_script:
     - pip install ansible
     - mkdir -p ~/.ssh
-    - echo "$SSH_KEY_B64" | base64 -d > ~/.ssh/id_deploy
+    - echo "$SSH_KEY" | base64 -d > ~/.ssh/id_deploy
     - chmod 600 ~/.ssh/id_deploy
 
   script:

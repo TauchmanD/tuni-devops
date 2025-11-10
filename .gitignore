@@ -3,3 +3,4 @@ node_modules/
 log.txt
 Report.pdf
 ins.pdf
+ssh_key.b64
