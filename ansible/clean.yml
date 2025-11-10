@@ -1,0 +1,22 @@
+---
+- name: Clean app
+  hosts: all
+  become: true
+
+  vars:
+    app_dir: /app/
+
+  tasks:
+    - name: Stop and remove containers
+      shell: |
+        if [ -d "{{ app_dir }}" ]; then
+          cd "{{ app_dir }}"
+          docker compose down --remove-orphans || true
+        fi
+      ignore_errors: true
+
+
+    - name: Remove application directory (including logs)
+      file:
+        path: "{{ app_dir }}"
+        state: absent

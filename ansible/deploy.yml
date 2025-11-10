@@ -1,0 +1,36 @@
+---
+- name: deploy
+  hosts: all
+  become: true
+
+  vars:
+    app_dir: /app/
+    compose_file: ../docker-compose.yml
+
+  tasks:
+    - name: Install Docker Compose
+      apt:
+        name:
+          - docker.io
+          - docker-compose-plugin
+        state: present
+        update_cache: yes
+    
+    - name: Ensure dir exists
+      file:
+        path: "{{ app_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Copy compose
+      copy:
+        src: "{{ compose_file }}"
+        dest: "{{ app_dir }}/docker-compose.yml"
+        mode: "0644"
+
+    - name: Start app
+      shell: |
+        docker compose pull
+        docker compose up -d
+      args:
+        chdir: "{{ app_dir }}"

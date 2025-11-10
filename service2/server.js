@@ -6,7 +6,6 @@ const app = express()
 const port = Number(process.env.PORT) || 3000;
 
 
-const VStorage_file_path = process.env.VSTORAGE_PATH || "../vstorage"
 const storage_url = process.env.STORAGE_URL || 'http://127.0.0.1:5000/log'
 
 
@@ -40,10 +39,6 @@ app.get("/status", async (req, res) => {
         .then(() => console.log("Record posted successfully"))
         .catch(err => console.error("Error posting record:", err.message));
 
-        fs.appendFile(VStorage_file_path, record + "\n", (err) => {
-            if (err) console.error("Error writing to file:", err.message);
-            else console.log(`Record appended to ${VStorage_file_path}`);
-        });
 
         res.type('text/plain')
         res.send(record)

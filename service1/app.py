@@ -8,9 +8,9 @@ import datetime
 
 
 NAME = 'Service 1'
-VStorage_file_path = os.environ.get("VSTORAGE_PATH", "../vstorage")
 storage_url = os.environ.get("STORAGE_URL", 'http://127.0.0.1:5000/log')
 service2_url = os.environ.get("SERVICE2_URL", "http://127.0.0.1:3000/status")
+
 
 app = FastAPI()
 start_time = time.time()
@@ -35,11 +35,6 @@ def status():
     record1 = f"{timestamp}: uptime {hours} hours, free disk in root: {free_storage} MBytes"
 
     requests.post(storage_url, data=record1)
-
-    logger.info(f'{NAME} writes the record at the end of vStorage')
-    with open(VStorage_file_path, "a") as f:
-        f.write(record1 + "\n")
-
     
     record2 = requests.get(service2_url).text
 
