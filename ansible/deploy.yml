@@ -1,34 +1,39 @@
 ---
-- name: deploy
+- name: Deploy multi-service app
   hosts: all
   become: true
 
   vars:
-    app_dir: /app/
-    compose_file: ../docker-compose.yml
+    app_dir: /opt/e3app
 
   tasks:
-    - name: Install Docker Compose
+    - name: Install docker & compose
       apt:
-        name:
-          - docker.io
-          - docker-compose-plugin
+        name: [docker.io, docker-compose-plugin]
         state: present
         update_cache: yes
-    
-    - name: Ensure dir exists
-      file:
-        path: "{{ app_dir }}"
-        state: directory
-        mode: "0755"
 
-    - name: Copy compose
+    - name: Ensure app dirs
+      file: { path: "{{ item }}", state: directory, mode: "0755" }
+      loop:
+        - "{{ app_dir }}"
+        - "{{ app_dir }}/storage_data"
+
+    - name: Copy production compose file
       copy:
-        src: "{{ compose_file }}"
+        src: ../docker-compose.prod.yml
         dest: "{{ app_dir }}/docker-compose.yml"
         mode: "0644"
 
-    - name: Start app
+    - name: Write .env for compose (REG and TAG)
+      copy:
+        dest: "{{ app_dir }}/.env"
+        mode: "0644"
+        content: |
+          REG={{ lookup('env','IMAGE_REGISTRY') | default('harbor.treok.eu/your/namespace', true) }}
+          TAG={{ lookup('env','IMAGE_TAG') | default('latest', true) }}
+
+    - name: Pull and start
       shell: |
         docker compose pull
         docker compose up -d

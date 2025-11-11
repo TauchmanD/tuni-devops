@@ -1,0 +1,25 @@
+services:
+  service1:
+    image: ${REG}/service1:${TAG}
+    environment:
+      STORAGE_URL: http://storage:8002/log
+      SERVICE2_URL: http://service2:8001/status
+    ports:
+      - "8199:8000"
+    depends_on:
+      - service2
+      - storage
+
+  service2:
+    image: ${REG}/service2:${TAG}
+    environment:
+      STORAGE_URL: http://storage:8002/log
+      PORT: 8001
+
+  storage:
+    image: ${REG}/storage:${TAG}
+    environment:
+      PORT: "8002"
+      DATA_DIR: /data
+    volumes:
+      - /app/storage_data:/data

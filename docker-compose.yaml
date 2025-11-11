@@ -6,9 +6,6 @@ services:
     environment:
       STORAGE_URL: http://storage:8002/log
       SERVICE2_URL: http://service2:8001/status
-      VSTORAGE_PATH: /app/vstorage
-    volumes:
-      - ./vstorage:/app/vstorage
     ports:
       - "8199:8000"
     depends_on:
@@ -21,10 +18,7 @@ services:
       dockerfile: Dockerfile
     environment:
       STORAGE_URL: http://storage:8002/log
-      VSTORAGE_PATH: /app/vstorage
       PORT: 8001
-    volumes:
-      - ./vstorage:/app/vstorage
 
   storage:
     build:
