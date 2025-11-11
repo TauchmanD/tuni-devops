@@ -68,6 +68,8 @@
         REG_HOST="{{ (lookup('env','HARBOR_REGISTRY') | default(lookup('env','IMAGE_REGISTRY'))).split('/')[0] }}"
         mkdir -p /root/.docker
         echo "$HARBOR_PASSWORD" | docker login "$REG_HOST" -u "$HARBOR_USERNAME" --password-stdin
+      args:
+        executable: /bin/bash
       environment:
         HARBOR_USERNAME: "{{ lookup('env','HARBOR_USERNAME') | default('') }}"
         HARBOR_PASSWORD: "{{ lookup('env','HARBOR_PASSWORD') | default('') }}"
@@ -81,3 +83,4 @@
         docker compose up -d
       args:
         chdir: "{{ app_dir }}"
+        executable: /bin/bash
