@@ -1,11 +1,8 @@
----
 - name: Deploy multi-service app
   hosts: all
   become: true
-
   vars:
-    app_dir: /opt/e3app
-
+    app_dir: /app/
   tasks:
     - name: Install docker & compose
       apt:
@@ -14,7 +11,10 @@
         update_cache: yes
 
     - name: Ensure app dirs
-      file: { path: "{{ item }}", state: directory, mode: "0755" }
+      file:
+        path: "{{ item }}"
+        state: directory
+        mode: "0755"
       loop:
         - "{{ app_dir }}"
         - "{{ app_dir }}/storage_data"
@@ -30,8 +30,22 @@
         dest: "{{ app_dir }}/.env"
         mode: "0644"
         content: |
-          REG={{ lookup('env','IMAGE_REGISTRY') | default('harbor.treok.eu/your/namespace', true) }}
-          TAG={{ lookup('env','IMAGE_TAG') | default('latest', true) }}
+          REG={{ lookup('env','IMAGE_REGISTRY') }}
+          TAG={{ lookup('env','IMAGE_TAG') | default('latest') }}
+
+    - name: Log in to Harbor on the remote host (so pulls work)
+      become: true
+      shell: |
+        set -euo pipefail
+        REG_HOST="{{ (lookup('env','HARBOR_REGISTRY') | default(lookup('env','IMAGE_REGISTRY'))).split('/')[0] }}"
+        mkdir -p /root/.docker
+        echo "$HARBOR_PASSWORD" | docker login "$REG_HOST" -u "$HARBOR_USERNAME" --password-stdin
+      environment:
+        HARBOR_USERNAME: "{{ lookup('env','HARBOR_USERNAME') | default('') }}"
+        HARBOR_PASSWORD: "{{ lookup('env','HARBOR_PASSWORD') | default('') }}"
+        IMAGE_REGISTRY:  "{{ lookup('env','IMAGE_REGISTRY') | default('') }}"
+        HARBOR_REGISTRY: "{{ lookup('env','HARBOR_REGISTRY') | default('') }}"
+      changed_when: false
 
     - name: Pull and start
       shell: |
